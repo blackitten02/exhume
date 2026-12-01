@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.4.1</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>io.exhume</groupId>
+  <artifactId>exhume-backend</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <name>exhume-backend</name>
+  <description>EXHUME — legacy Java resurrection pipeline</description>
+
+  <properties>
+    <java.version>21</java.version>
+    <javaparser.version>3.26.3</javaparser.version>
+    <!-- Skip Google Java Format by default on JDK 25 (plugin uses removed internal API).
+         Override with -Dfmt.skip=false on JDK 21. -->
+    <fmt.skip>true</fmt.skip>
+  </properties>
+
+  <dependencies>
+    <!-- Web -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!-- JavaParser -->
+    <dependency>
+      <groupId>com.github.javaparser</groupId>
+      <artifactId>javaparser-core</artifactId>
+      <version>${javaparser.version}</version>
+    </dependency>
+
+    <!-- Test -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Spring Boot fat JAR -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+
+      <!-- Google Java Format
+           NOTE: fmt-maven-plugin calls internal javac APIs that were removed in JDK 25.
+           Formatting is skipped by default when running on JDK 25+ to avoid blocking
+           compilation and tests. Run with -Dfmt.skip=false on a JDK 21 environment
+           (or when the plugin is updated to support JDK 25) to enforce style.
+           See: https://github.com/spotify/fmt-maven-plugin/issues -->
+      <plugin>
+        <groupId>com.spotify.fmt</groupId>
+        <artifactId>fmt-maven-plugin</artifactId>
+        <version>2.27</version>
+        <configuration>
+          <skip>${fmt.skip}</skip>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>format</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

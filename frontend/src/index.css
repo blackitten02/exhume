@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Séance colour palette ───────────────────────────────────────────── */
+  --color-séance-bg:        #0d0d0d;
+  --color-séance-surface:   #1a1a1a;
+  --color-séance-border:    #2a2a2a;
+  --color-séance-amber:     #c97d2a;
+  --color-séance-amber-dim: #7a4a18;
+  --color-séance-ghost:     #e8e8e8;
+  --color-séance-muted:     #6b6b6b;
+  --color-séance-red:       #9b2c2c;
+  --color-séance-green:     #276749;
+
+  /* ── Typography ─────────────────────────────────────────────────────── */
+  --font-display: "Cinzel", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --font-body:    "Cinzel", Georgia, "Times New Roman", serif;
+  --font-mono:    ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* ── Base resets ─────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: #0d0d0d;
+  color: #e8e8e8;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Candle-flicker animation (used on séance section headers) ────────────── */
+@keyframes candle-flicker {
+  0%, 100% { opacity: 1;    text-shadow: 0 0 8px #c97d2a88; }
+  25%       { opacity: 0.92; text-shadow: 0 0 14px #c97d2acc; }
+  50%       { opacity: 0.97; text-shadow: 0 0 6px #c97d2a66; }
+  75%       { opacity: 0.94; text-shadow: 0 0 12px #c97d2aaa; }
+}
+
+.candle-flicker {
+  animation: candle-flicker 3s ease-in-out infinite;
+}
