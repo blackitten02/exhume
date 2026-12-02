@@ -69,3 +69,28 @@ export interface ErrorResponse {
   message: string
   detail: string
 }
+
+// Mirrors ModernizationChange.java
+export interface ModernizationChange {
+  type: string
+  description: string
+  location: string
+}
+
+// Mirrors SkippedModernizationChange.java
+export interface SkippedModernizationChange {
+  type: string
+  description: string
+  location: string
+  reason: string
+}
+
+// Mirrors ModernizationResult.java
+export interface ModernizationResult {
+  originalSource: string
+  modernizedSource: string
+  changes: ModernizationChange[]
+  skippedChanges: SkippedModernizationChange[]
+  originalCompilationProbe: CompilationProbe
+  modernizedCompilationProbe: CompilationProbe
+}

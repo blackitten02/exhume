@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import type { ParseResult } from './api/types'
+import type { ModernizationResult, ParseResult } from './api/types'
 import AstSummaryPanel from './components/AstSummaryPanel'
+import ModernizationPanel from './components/ModernizationPanel'
 import Uploader from './components/Uploader'
 
 type Stage = 'upload' | 'parsing' | 'ast-ready'
@@ -9,16 +10,25 @@ export default function App() {
   const [stage, setStage] = useState<Stage>('upload')
   const [parseResult, setParseResult] = useState<ParseResult | null>(null)
   const [parseError, setParseError] = useState<string | null>(null)
+  const [modernizationResult, setModernizationResult] =
+    useState<ModernizationResult | null>(null)
 
   function handleUploadSuccess(result: ParseResult) {
     setParseResult(result)
     setParseError(null)
+    setModernizationResult(null)
     setStage('ast-ready')
+  }
+
+  function handleModernizeSuccess(result: ModernizationResult) {
+    setModernizationResult(result)
+    setParseError(null)
   }
 
   function handleStartOver() {
     setParseResult(null)
     setParseError(null)
+    setModernizationResult(null)
     setStage('upload')
   }
 
@@ -37,28 +47,32 @@ export default function App() {
       </header>
 
       {/* ── Main ───────────────────────────────────────────────────────── */}
-      <main className="max-w-3xl mx-auto px-6 py-10">
-        {/* Upload stage */}
-        {(stage === 'upload') && (
+      <main className="max-w-5xl mx-auto px-6 py-10">
+        {/* Upload and modernization stage */}
+        {stage === 'upload' && (
           <section>
             <h2 className="font-display text-lg tracking-widest text-[#c97d2a] mb-2 candle-flicker">
               Summoning the Spirit
             </h2>
             <p className="text-[#6b6b6b] text-xs font-mono mb-6">
-              Upload a legacy Java source file to begin the resurrection.
+              Upload a legacy Java source file to inspect it or attempt a conservative modernization.
             </p>
             <Uploader
               onSuccess={handleUploadSuccess}
+              onModernizeSuccess={handleModernizeSuccess}
             />
             {parseError && (
               <div className="mt-4 rounded-md border border-[#9b2c2c] bg-[#9b2c2c22] px-4 py-3">
                 <p className="text-[#fc8181] text-sm">{parseError}</p>
               </div>
             )}
+            {modernizationResult && (
+              <ModernizationPanel result={modernizationResult} />
+            )}
           </section>
         )}
 
-        {/* Parsing (loading) stage */}
+        {/* Parsing (loading) stage retained for the existing flow */}
         {stage === 'parsing' && (
           <div className="flex flex-col items-center gap-4 py-20">
             <svg
@@ -75,7 +89,7 @@ export default function App() {
           </div>
         )}
 
-        {/* AST ready stage */}
+        {/* Existing AST ready stage */}
         {stage === 'ast-ready' && parseResult && (
           <section>
             <div className="flex items-center justify-between mb-6">

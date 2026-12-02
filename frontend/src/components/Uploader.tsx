@@ -1,16 +1,25 @@
 import { useRef, useState } from 'react'
-import type { ErrorResponse, ParseResult } from '../api/types'
+import { API_BASE_URL } from '../api/client'
+import { modernizeFile } from '../api/modernize'
+import type { ErrorResponse, ModernizationResult, ParseResult } from '../api/types'
 
 interface UploaderProps {
   onSuccess: (result: ParseResult) => void
+  onModernizeSuccess: (result: ModernizationResult) => void
 }
 
-export default function Uploader({ onSuccess }: UploaderProps) {
+type UploadAction = 'ingest' | 'modernize'
+
+export default function Uploader({
+  onSuccess,
+  onModernizeSuccess,
+}: UploaderProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
+  const [loadingAction, setLoadingAction] = useState<UploadAction | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const isLoading = loadingAction !== null
 
   // ── File selection ───────────────────────────────────────────────────────
 
@@ -41,18 +50,23 @@ export default function Uploader({ onSuccess }: UploaderProps) {
 
   // ── Submit ───────────────────────────────────────────────────────────────
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  async function submitFile(action: UploadAction) {
     if (!selectedFile) return
 
-    setIsLoading(true)
+    setLoadingAction(action)
     setErrorMessage(null)
 
-    const formData = new FormData()
-    formData.append('file', selectedFile)
-
     try {
-      const response = await fetch('http://localhost:8080/api/v1/ingest', {
+      if (action === 'modernize') {
+        const result = await modernizeFile(selectedFile)
+        onModernizeSuccess(result)
+        return
+      }
+
+      const formData = new FormData()
+      formData.append('file', selectedFile)
+
+      const response = await fetch(`${API_BASE_URL}/api/v1/ingest`, {
         method: 'POST',
         body: formData,
       })
@@ -61,23 +75,30 @@ export default function Uploader({ onSuccess }: UploaderProps) {
         const result: ParseResult = await response.json()
         onSuccess(result)
       } else {
-        const err: ErrorResponse = await response.json()
-        setErrorMessage(err.message ?? 'An unknown error occurred.')
+        const err = (await response.json().catch(() => null)) as ErrorResponse | null
+        setErrorMessage(err?.message ?? 'An unknown error occurred.')
       }
-    } catch {
+    } catch (error) {
       setErrorMessage(
-        'Could not reach the backend. Make sure the server is running on port 8080.',
+        error instanceof Error
+          ? error.message
+          : 'Could not reach the backend. Make sure the server is running.',
       )
     } finally {
-      setIsLoading(false)
+      setLoadingAction(null)
     }
+  }
+
+  function handleIngestSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    void submitFile('ingest')
   }
 
   // ── Render ───────────────────────────────────────────────────────────────
 
   return (
     <div className="w-full max-w-xl mx-auto">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleIngestSubmit} className="flex flex-col gap-4">
         {/* Drop zone */}
         <div
           onClick={() => inputRef.current?.click()}
@@ -108,7 +129,9 @@ export default function Uploader({ onSuccess }: UploaderProps) {
             </div>
           ) : (
             <div>
-              <p className="text-[#6b6b6b] text-sm">Drop a <span className="text-[#e8e8e8]">.java</span> file here</p>
+              <p className="text-[#6b6b6b] text-sm">
+                Drop a <span className="text-[#e8e8e8]">.java</span> file here
+              </p>
               <p className="text-[#6b6b6b] text-xs mt-1">or click to browse</p>
             </div>
           )}
@@ -118,46 +141,41 @@ export default function Uploader({ onSuccess }: UploaderProps) {
         {errorMessage && (
           <div className="rounded-md border border-[#c97d2a66] bg-[#c97d2a11] px-4 py-3">
             <p className="text-[#c97d2a] text-sm">{errorMessage}</p>
-            <p className="text-[#6b6b6b] text-xs mt-1">Fix the issue above and try again.</p>
+            <p className="text-[#6b6b6b] text-xs mt-1">
+              Fix the issue above and try again.
+            </p>
           </div>
         )}
 
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={!selectedFile || isLoading}
-          className={[
-            'rounded-md px-6 py-3 text-sm font-display tracking-widest transition-all',
-            selectedFile && !isLoading
-              ? 'bg-[#c97d2a] text-[#0d0d0d] hover:bg-[#e8912f] cursor-pointer'
-              : 'bg-[#2a2a2a] text-[#6b6b6b] cursor-not-allowed',
-          ].join(' ')}
-        >
-          {isLoading ? (
-            <span className="flex items-center justify-center gap-2">
-              <svg
-                className="animate-spin h-4 w-4 text-[#c97d2a]"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12" cy="12" r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8v8z"
-                />
-              </svg>
-              Contacting the spirits…
-            </span>
-          ) : (
-            'Summon'
-          )}
-        </button>
+        {/* Existing ingest action and new modernization action */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="submit"
+            disabled={!selectedFile || isLoading}
+            className={[
+              'rounded-md px-6 py-3 text-sm font-display tracking-widest transition-all',
+              selectedFile && !isLoading
+                ? 'bg-[#c97d2a] text-[#0d0d0d] hover:bg-[#e8912f] cursor-pointer'
+                : 'bg-[#2a2a2a] text-[#6b6b6b] cursor-not-allowed',
+            ].join(' ')}
+          >
+            {loadingAction === 'ingest' ? 'Summoning…' : 'Summon'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void submitFile('modernize')}
+            disabled={!selectedFile || isLoading}
+            className={[
+              'rounded-md border px-6 py-3 text-sm font-display tracking-widest transition-all',
+              selectedFile && !isLoading
+                ? 'border-[#c97d2a] text-[#c97d2a] hover:bg-[#c97d2a1a] cursor-pointer'
+                : 'border-[#2a2a2a] text-[#6b6b6b] cursor-not-allowed',
+            ].join(' ')}
+          >
+            {loadingAction === 'modernize' ? 'Exhuming…' : 'Modernize'}
+          </button>
+        </div>
       </form>
     </div>
   )
