@@ -25,7 +25,7 @@ const BADGE_CONFIG: Record<
   },
   COMPILED_WITH_WARNINGS: {
     label: 'COMPILED WITH WARNINGS',
-    classes: 'bg-[#7a4a18] text-[#c97d2a] border-[#c97d2a66]',
+    classes: 'bg-[#5c1414] text-[#a31f1f] border-[#a31f1f66]',
   },
   COMPILE_FAILED: {
     label: 'COMPILE FAILED',
@@ -69,10 +69,10 @@ function WarningsBanner({ warnings }: { warnings: string[] }) {
   if (warnings.length === 0 || dismissed) return null
 
   return (
-    <div className="mb-4 rounded-md border border-[#c97d2a66] bg-[#c97d2a0d] px-4 py-3">
+    <div className="mb-4 rounded-md border border-[#a31f1f66] bg-[#a31f1f0d] px-4 py-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[#c97d2a] text-xs font-display tracking-wider mb-1">
+          <p className="text-[#a31f1f] text-xs font-display tracking-wider mb-1">
             Java 1.4 Compatibility Warnings
           </p>
           <ul className="list-disc list-inside space-y-0.5">
@@ -109,7 +109,7 @@ function FieldRow({ field }: { field: FieldSummary }) {
   return (
     <div className="flex items-baseline gap-2 py-0.5">
       <span className="text-[#6b6b6b] text-xs font-mono w-32 flex-shrink-0">{modifiers}</span>
-      <span className="text-[#c97d2a] text-xs font-mono">{field.type}</span>
+      <span className="text-[#a31f1f] text-xs font-mono">{field.type}</span>
       <span className="text-[#e8e8e8] text-xs font-mono">{field.name}</span>
     </div>
   )
@@ -132,7 +132,7 @@ function MethodRow({ method }: { method: MethodSummary }) {
   return (
     <div className="flex items-baseline gap-2 py-0.5">
       <span className="text-[#6b6b6b] text-xs font-mono w-32 flex-shrink-0">{modifiers}</span>
-      <span className="text-[#c97d2a] text-xs font-mono">{method.returnType}</span>
+      <span className="text-[#a31f1f] text-xs font-mono">{method.returnType}</span>
       <span className="text-[#e8e8e8] text-xs font-mono">
         {method.name}
         <span className="text-[#6b6b6b]">({params})</span>
@@ -179,7 +179,7 @@ function ControlFlowRow({ cf }: { cf: ControlFlowSummary }) {
     <div className="flex flex-wrap gap-3 pt-1">
       {items.map(([label, count]) => (
         <span key={label} className="text-xs font-mono">
-          <span className="text-[#c97d2a]">{label}</span>
+          <span className="text-[#a31f1f]">{label}</span>
           <span className="text-[#6b6b6b]"> ×</span>
           <span className="text-[#e8e8e8]"> {count}</span>
         </span>
@@ -209,13 +209,13 @@ function ClassCard({ cls }: { cls: ClassSummary }) {
           </span>
           {cls.superclass && (
             <span className="text-[#6b6b6b] text-xs font-mono">
-              extends <span className="text-[#c97d2a]">{cls.superclass}</span>
+              extends <span className="text-[#a31f1f]">{cls.superclass}</span>
             </span>
           )}
           {cls.interfaces.length > 0 && (
             <span className="text-[#6b6b6b] text-xs font-mono">
               implements{' '}
-              <span className="text-[#c97d2a]">{cls.interfaces.join(', ')}</span>
+              <span className="text-[#a31f1f]">{cls.interfaces.join(', ')}</span>
             </span>
           )}
         </div>
@@ -227,7 +227,7 @@ function ClassCard({ cls }: { cls: ClassSummary }) {
           {/* Fields */}
           {cls.fields.length > 0 && (
             <section>
-              <h4 className="text-[#c97d2a] text-xs font-display tracking-widest uppercase mt-3 mb-1 opacity-70">
+              <h4 className="text-[#a31f1f] text-xs font-display tracking-widest uppercase mt-3 mb-1 opacity-70">
                 Fields
               </h4>
               {cls.fields.map((f) => (
@@ -239,7 +239,7 @@ function ClassCard({ cls }: { cls: ClassSummary }) {
           {/* Constructors */}
           {cls.constructors.length > 0 && (
             <section>
-              <h4 className="text-[#c97d2a] text-xs font-display tracking-widest uppercase mb-1 opacity-70">
+              <h4 className="text-[#a31f1f] text-xs font-display tracking-widest uppercase mb-1 opacity-70">
                 Constructors
               </h4>
               {cls.constructors.map((c, i) => (
@@ -251,7 +251,7 @@ function ClassCard({ cls }: { cls: ClassSummary }) {
           {/* Methods */}
           {cls.methods.length > 0 && (
             <section>
-              <h4 className="text-[#c97d2a] text-xs font-display tracking-widest uppercase mb-1 opacity-70">
+              <h4 className="text-[#a31f1f] text-xs font-display tracking-widest uppercase mb-1 opacity-70">
                 Methods
               </h4>
               {cls.methods.map((m) => (
@@ -262,7 +262,7 @@ function ClassCard({ cls }: { cls: ClassSummary }) {
 
           {/* Control flow */}
           <section>
-            <h4 className="text-[#c97d2a] text-xs font-display tracking-widest uppercase mb-1 opacity-70">
+            <h4 className="text-[#a31f1f] text-xs font-display tracking-widest uppercase mb-1 opacity-70">
               Control Flow
             </h4>
             <ControlFlowRow cf={cls.controlFlow} />

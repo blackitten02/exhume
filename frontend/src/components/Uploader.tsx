@@ -6,6 +6,12 @@ import type { ErrorResponse, ModernizationResult, ParseResult } from '../api/typ
 interface UploaderProps {
   onSuccess: (result: ParseResult) => void
   onModernizeSuccess: (result: ModernizationResult) => void
+  /** Fires when the user picks/drops a file — starts the Ouija reveal. */
+  onFileChosen?: (name: string) => void
+  /** Fires the moment BEGIN THE RITUAL is pressed. */
+  onSummon?: () => void
+  /** Fires when the backend refuses — planchette parks on NO. */
+  onError?: () => void
 }
 
 type UploadAction = 'ingest' | 'modernize'
@@ -13,6 +19,9 @@ type UploadAction = 'ingest' | 'modernize'
 export default function Uploader({
   onSuccess,
   onModernizeSuccess,
+  onFileChosen,
+  onSummon,
+  onError,
 }: UploaderProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -27,6 +36,7 @@ export default function Uploader({
     const file = e.target.files?.[0] ?? null
     setSelectedFile(file)
     setErrorMessage(null)
+    if (file) onFileChosen?.(file.name)
   }
 
   function handleDragOver(e: React.DragEvent) {
@@ -45,6 +55,7 @@ export default function Uploader({
     if (file) {
       setSelectedFile(file)
       setErrorMessage(null)
+      onFileChosen?.(file.name)
     }
   }
 
@@ -77,6 +88,7 @@ export default function Uploader({
       } else {
         const err = (await response.json().catch(() => null)) as ErrorResponse | null
         setErrorMessage(err?.message ?? 'An unknown error occurred.')
+        onError?.()
       }
     } catch (error) {
       setErrorMessage(
@@ -84,6 +96,7 @@ export default function Uploader({
           ? error.message
           : 'Could not reach the backend. Make sure the server is running.',
       )
+      onError?.()
     } finally {
       setLoadingAction(null)
     }
@@ -91,13 +104,14 @@ export default function Uploader({
 
   function handleIngestSubmit(e: React.FormEvent) {
     e.preventDefault()
+    onSummon?.()
     void submitFile('ingest')
   }
 
   // ── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="w-full max-w-xl mx-auto">
+    <div className="w-full max-w-xl mx-auto rounded-xl border border-[#3d2222] bg-[#110c0c]/95 px-5 pt-5 pb-5 shadow-[0_0_50px_rgba(163,31,31,0.14)]">
       <form onSubmit={handleIngestSubmit} className="flex flex-col gap-4">
         {/* Drop zone */}
         <div
@@ -106,10 +120,11 @@ export default function Uploader({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={[
-            'relative cursor-pointer rounded-lg border-2 border-dashed p-10 text-center transition-colors',
+            'relative cursor-pointer rounded-lg border-2 border-dashed p-10 text-center transition-all duration-300',
+            'bg-[#0e0a0a] shadow-[inset_0_0_26px_rgba(163,31,31,0.08)]',
             isDragging
-              ? 'border-[#c97d2a] bg-[#c97d2a11]'
-              : 'border-[#2a2a2a] hover:border-[#c97d2a66]',
+              ? 'border-[#ff4d4d] bg-[#1e1010] shadow-[0_0_28px_rgba(255,77,77,0.28),inset_0_0_30px_rgba(163,31,31,0.14)]'
+              : 'border-[#5e3030] hover:border-[#a31f1f] hover:bg-[#140d0d]',
           ].join(' ')}
         >
           <input
@@ -122,26 +137,26 @@ export default function Uploader({
 
           {selectedFile ? (
             <div>
-              <p className="text-[#c97d2a] text-sm font-mono">{selectedFile.name}</p>
-              <p className="text-[#6b6b6b] text-xs mt-1">
+              <p className="text-[#ff6b6b] text-sm font-mono">{selectedFile.name}</p>
+              <p className="text-[#9a9188] text-xs mt-1">
                 {(selectedFile.size / 1024).toFixed(1)} KB — click or drop to change
               </p>
             </div>
           ) : (
             <div>
-              <p className="text-[#6b6b6b] text-sm">
-                Drop a <span className="text-[#e8e8e8]">.java</span> file here
+              <p className="text-[#e9e1d7] text-sm font-semibold uppercase tracking-widest [text-shadow:0_0_10px_rgba(255,92,92,0.3)]">
+                Drop a <span className="text-[#ff6b6b]">Java</span> file here
               </p>
-              <p className="text-[#6b6b6b] text-xs mt-1">or click to browse</p>
+              <p className="text-[#9c938b] text-xs mt-1.5">or click to browse</p>
             </div>
           )}
         </div>
 
         {/* Error message */}
         {errorMessage && (
-          <div className="rounded-md border border-[#c97d2a66] bg-[#c97d2a11] px-4 py-3">
-            <p className="text-[#c97d2a] text-sm">{errorMessage}</p>
-            <p className="text-[#6b6b6b] text-xs mt-1">
+          <div className="rounded-md border border-[#a31f1f66] bg-[#a31f1f1a] px-4 py-3">
+            <p className="text-[#ff5c5c] text-sm">{errorMessage}</p>
+            <p className="text-[#9c938b] text-xs mt-1">
               Fix the issue above and try again.
             </p>
           </div>
@@ -153,13 +168,13 @@ export default function Uploader({
             type="submit"
             disabled={!selectedFile || isLoading}
             className={[
-              'rounded-md px-6 py-3 text-sm font-display tracking-widest transition-all',
+              'rounded-md whitespace-nowrap px-6 py-3 text-sm font-display tracking-widest transition-all',
               selectedFile && !isLoading
-                ? 'bg-[#c97d2a] text-[#0d0d0d] hover:bg-[#e8912f] cursor-pointer'
-                : 'bg-[#2a2a2a] text-[#6b6b6b] cursor-not-allowed',
+                ? 'summon-btn cursor-pointer'
+                : 'bg-[#1f1616] border border-[#3a2a2a] text-[#9c918a] cursor-not-allowed',
             ].join(' ')}
           >
-            {loadingAction === 'ingest' ? 'Summoning…' : 'Summon'}
+            {loadingAction === 'ingest' ? 'SUMMONING…' : 'BEGIN THE RITUAL'}
           </button>
 
           <button
@@ -169,8 +184,8 @@ export default function Uploader({
             className={[
               'rounded-md border px-6 py-3 text-sm font-display tracking-widest transition-all',
               selectedFile && !isLoading
-                ? 'border-[#c97d2a] text-[#c97d2a] hover:bg-[#c97d2a1a] cursor-pointer'
-                : 'border-[#2a2a2a] text-[#6b6b6b] cursor-not-allowed',
+                ? 'border-[#a31f1f] text-[#ff6b6b] bg-[#a31f1f14] shadow-[0_0_16px_rgba(163,31,31,0.28)] hover:bg-[#a31f1f26] cursor-pointer'
+                : 'border-[#3d2626] text-[#7a6f6f] cursor-not-allowed',
             ].join(' ')}
           >
             {loadingAction === 'modernize' ? 'Exhuming…' : 'Modernize'}

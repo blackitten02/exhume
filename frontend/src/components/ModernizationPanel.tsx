@@ -66,7 +66,7 @@ function SourcePanel({
   return (
     <section className="min-w-0 overflow-hidden rounded-lg border border-[#2a2a2a] bg-[#1a1a1a]">
       <div className="border-b border-[#2a2a2a] px-4 py-3">
-        <h3 className="mb-2 font-display text-xs tracking-widest text-[#c97d2a]">
+        <h3 className="mb-2 font-display text-xs tracking-widest text-[#a31f1f]">
           {title}
         </h3>
         <CompilationStatusBadge probe={probe} version={title} />
@@ -82,7 +82,7 @@ export default function ModernizationPanel({ result }: ModernizationPanelProps) 
   return (
     <section className="mt-10 space-y-6">
       <div>
-        <h2 className="font-display text-lg tracking-widest text-[#c97d2a] candle-flicker">
+        <h2 className="font-display text-lg tracking-widest text-[#a31f1f] candle-flicker">
           The Resurrection Report
         </h2>
         <p className="mt-2 text-xs font-mono text-[#6b6b6b]">
@@ -104,7 +104,7 @@ export default function ModernizationPanel({ result }: ModernizationPanelProps) 
       </div>
 
       <section className="rounded-lg border border-[#2a2a2a] bg-[#1a1a1a] p-5">
-        <h3 className="mb-3 font-display text-sm tracking-widest text-[#c97d2a]">
+        <h3 className="mb-3 font-display text-sm tracking-widest text-[#a31f1f]">
           Applied Changes ({result.changes.length})
         </h3>
         {result.changes.length === 0 ? (
@@ -126,7 +126,7 @@ export default function ModernizationPanel({ result }: ModernizationPanelProps) 
       </section>
 
       <section className="rounded-lg border border-[#2a2a2a] bg-[#1a1a1a] p-5">
-        <h3 className="mb-3 font-display text-sm tracking-widest text-[#c97d2a]">
+        <h3 className="mb-3 font-display text-sm tracking-widest text-[#a31f1f]">
           Skipped Changes ({result.skippedChanges.length})
         </h3>
         {result.skippedChanges.length === 0 ? (
